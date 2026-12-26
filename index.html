@@ -4,18 +4,35 @@
   <meta charset="UTF-8" />
   <!-- 让页面在手机上按屏幕宽度显示，这是移动端适配的第一步 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
   <title>课程任务提醒</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="app">
     <h1>课程任务提醒</h1>
-    <p class="subtitle">一个最简易的 App：添加任务、标记完成、数据保存在本机浏览器里。</p>
+    <p class="subtitle">添加任务、设置截止时间，到点在手机上弹通知提醒你。数据保存在本机浏览器里。</p>
 
-    <!-- 输入区：任务名 + 截止时间 + 添加按钮 -->
+    <!-- 通知开关区：浏览器要求必须由用户点击后才能申请通知权限 -->
+    <section class="notify-box">
+      <button id="notifyBtn" type="button">开启到点通知</button>
+      <p id="notifyStatus" class="notify-status">通知未开启。开启后，任务到提醒时间会弹通知。</p>
+    </section>
+
+    <!-- 输入区：任务名 + 截止时间 + 提前提醒 + 添加按钮 -->
     <section class="add-box">
       <input id="taskName" type="text" placeholder="例如：实验7-向函数传递结构体" />
       <input id="taskDeadline" type="datetime-local" />
+      <label class="remind-label" for="remindBefore">提前提醒</label>
+      <select id="remindBefore">
+        <option value="0">到点提醒</option>
+        <option value="10">提前 10 分钟</option>
+        <option value="30" selected>提前 30 分钟</option>
+        <option value="60">提前 1 小时</option>
+        <option value="1440">提前 1 天</option>
+      </select>
       <button id="addBtn" type="button">添加任务</button>
     </section>
 
@@ -26,6 +43,8 @@
     <ul id="taskList" class="task-list"></ul>
 
     <p id="emptyTip" class="empty">还没有任务，先添加一个吧。</p>
+
+    <p class="note">提醒说明：通知由浏览器在本机发出。请允许通知，并尽量不要把浏览器彻底关掉或清掉后台；手机系统杀掉浏览器后，网页通知可能延迟或不响。重要考试建议同时让 Muse 提醒你，双保险。</p>
   </main>
 
   <script src="app.js"></script>

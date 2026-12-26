@@ -1,0 +1,1 @@
+{"background_color":"#f4f6f8","description":"添加课程任务，到点弹通知提醒。","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"lang":"zh-CN","name":"课程任务提醒","scope":"./","short_name":"任务提醒","start_url":"./","theme_color":"#2563eb"}
