@@ -5,3 +5,4 @@
 | 日期 | 主题 | 路径 | 用途 |
 | --- | --- | --- | --- |
 | 2026-12-30 | C 结构体数组笔记 + 自创练习 | [notes/c-struct-array.md](../notes/c-struct-array.md) | 照着学结构体数组的定义、遍历、找最大值，并编译运行配套练习 |
+| 2027-01-02 | 电工功率 / 电流计算器 | [tools/power-calculator.html](../tools/power-calculator.html) | 单文件网页：单相/三相功率与电流互算，手机打开即用、离线可用 |

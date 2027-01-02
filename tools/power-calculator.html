@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电工功率 / 电流计算器</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; padding: 16px; background: #f4f6f8; color: #1a1a1a; }
+  main { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 12px;
+         padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 13px; margin-bottom: 16px; }
+  label { display: block; font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  select, input { width: 100%; padding: 11px; font-size: 16px; border: 1px solid #ccc;
+                  border-radius: 8px; background: #fff; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  button { width: 100%; margin-top: 20px; padding: 13px; font-size: 16px; font-weight: 700;
+           color: #fff; background: #1668dc; border: 0; border-radius: 8px; cursor: pointer; }
+  button:active { background: #0f52b0; }
+  #result { margin-top: 18px; padding: 14px; border-radius: 8px; background: #eef5ff;
+            font-size: 16px; line-height: 1.7; display: none; }
+  #result b { color: #0f52b0; font-size: 20px; }
+  .note { margin-top: 16px; font-size: 12.5px; color: #777; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>电工功率 / 电流计算器</h1>
+  <div class="sub">单相 / 三相，已知功率算电流，或已知电流算功率。离线可用，不联网、不存数据。</div>
+
+  <label for="phase">供电方式</label>
+  <select id="phase">
+    <option value="single">单相（家用 220V）</option>
+    <option value="three">三相（动力 380V）</option>
+  </select>
+
+  <label for="mode">计算方向</label>
+  <select id="mode">
+    <option value="powerToCurrent">已知功率 → 算电流</option>
+    <option value="currentToPower">已知电流 → 算功率</option>
+  </select>
+
+  <div class="row">
+    <div>
+      <label for="voltage">电压 (V)</label>
+      <input id="voltage" type="number" inputmode="decimal" value="220" min="1">
+    </div>
+    <div>
+      <label for="pf">功率因数 cosφ</label>
+      <input id="pf" type="number" inputmode="decimal" value="0.85" min="0.1" max="1" step="0.01">
+    </div>
+  </div>
+
+  <label for="value" id="valueLabel">功率 (kW)</label>
+  <input id="value" type="number" inputmode="decimal" placeholder="例如 3" min="0">
+
+  <button id="calc" type="button">计算</button>
+  <div id="result" role="status"></div>
+
+  <div class="note">
+    公式：单相 P = U × I × cosφ；三相 P = √3 × U × I × cosφ（U 为线电压）。
+    功率因数参考：电热类≈1.0，普通电机≈0.8～0.85，变频/LED 驱动看铭牌。
+    本工具只算功率与电流的换算；选线径、选空开还要看敷设方式、环境温度、线路长度压降，
+    请按现行规范和设备铭牌核对，不要只凭电流值定线径。
+  </div>
+</main>
+<script>
+"use strict";
+// 纯计算函数（可单独测试）：phase 为 "single" 或 "three"
+function currentFromPowerKw(powerKw, voltage, pf, phase) {
+  var factor = phase === "three" ? Math.sqrt(3) : 1;
+  return (powerKw * 1000) / (factor * voltage * pf);
+}
+function powerKwFromCurrent(current, voltage, pf, phase) {
+  var factor = phase === "three" ? Math.sqrt(3) : 1;
+  return (factor * voltage * current * pf) / 1000;
+}
+
+if (typeof document !== "undefined") {
+  var phaseEl = document.getElementById("phase");
+  var modeEl = document.getElementById("mode");
+  var voltageEl = document.getElementById("voltage");
+  var pfEl = document.getElementById("pf");
+  var valueEl = document.getElementById("value");
+  var valueLabel = document.getElementById("valueLabel");
+  var resultEl = document.getElementById("result");
+
+  phaseEl.addEventListener("change", function () {
+    voltageEl.value = phaseEl.value === "three" ? 380 : 220;
+  });
+  modeEl.addEventListener("change", function () {
+    valueLabel.textContent = modeEl.value === "powerToCurrent" ? "功率 (kW)" : "电流 (A)";
+    valueEl.placeholder = modeEl.value === "powerToCurrent" ? "例如 3" : "例如 16";
+  });
+
+  document.getElementById("calc").addEventListener("click", function () {
+    var voltage = parseFloat(voltageEl.value);
+    var pf = parseFloat(pfEl.value);
+    var value = parseFloat(valueEl.value);
+    resultEl.style.display = "block";
+    if (!(voltage > 0) || !(pf > 0 && pf <= 1) || !(value >= 0)) {
+      resultEl.innerHTML = "输入不对：电压要大于 0，功率因数在 0～1 之间，功率/电流不能为负。";
+      return;
+    }
+    if (modeEl.value === "powerToCurrent") {
+      var amps = currentFromPowerKw(value, voltage, pf, phaseEl.value);
+      resultEl.innerHTML = value + " kW 在 " + voltage + "V、cosφ=" + pf + " 时，电流约 <b>"
+        + amps.toFixed(2) + " A</b>";
+    } else {
+      var kw = powerKwFromCurrent(value, voltage, pf, phaseEl.value);
+      resultEl.innerHTML = value + " A 在 " + voltage + "V、cosφ=" + pf + " 时，功率约 <b>"
+        + kw.toFixed(2) + " kW</b>";
+    }
+  });
+}
+</script>
+</body>
+</html>
